@@ -1,12 +1,12 @@
 'use client';
 import React, { useRef } from 'react';
-import { FaLinkedin, FaWhatsapp, FaEnvelope } from 'react-icons/fa';
 import emailjs from 'emailjs-com';
-import Image from 'next/image';
-import { assets } from '@/assets/assets';
 import { motion } from 'motion/react';
+import { Send } from 'lucide-react';
+import SocialIcon from './SocialIcon';
+import { safeExternalUrl } from '../lib/content-utils';
 
-const Contact = () => {
+const Contact = ({ socialLinks = [], profile }) => {
   const form = useRef();
 
   const sendEmail = e => {
@@ -85,37 +85,33 @@ const Contact = () => {
         }}
         className="flex justify-center gap-6 mb-10 text-3xl"
       >
-        <motion.a
-          initial={{ x: -20, opacity: 0 }}
-          whileInView={{ x: 0, opacity: 1 }}
-          transition={{ delay: 1.1, duration: 0.6 }}
-          href="https://wa.me/201008359142"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:text-green-500 transition"
-        >
-          <FaWhatsapp />
-        </motion.a>
-        <motion.a
-          initial={{ opacity: 1 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          href="mailto:awagih851@gmail.com"
-          className="hover:text-red-500 transition"
-        >
-          <FaEnvelope />
-        </motion.a>
-        <motion.a
-          initial={{ x: 20, opacity: 0 }}
-          whileInView={{ x: 0, opacity: 1 }}
-          transition={{ delay: 1.1, duration: 0.6 }}
-          href="https://www.linkedin.com/in/wagih-ahmed12/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:text-blue-600 transition"
-        >
-          <FaLinkedin />
-        </motion.a>
+        {socialLinks.filter(link => safeExternalUrl(link.url)).map((link, index) => (
+          <motion.a
+            key={link._id || link.platform}
+            initial={{ y: 12, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.5 + index * 0.1, duration: 0.5 }}
+            href={safeExternalUrl(link.url)}
+            target={link.url?.startsWith('mailto:') ? undefined : '_blank'}
+            rel={link.url?.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+            aria-label={link.label || link.platform}
+            className="transition hover:text-blue-600"
+          >
+            <SocialIcon iconKey={link.iconKey} />
+          </motion.a>
+        ))}
+        {profile?.email && (
+          <motion.a
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
+            href={`mailto:${profile.email}`}
+            aria-label="Email"
+            className="transition hover:text-red-500"
+          >
+            <SocialIcon iconKey="mail" />
+          </motion.a>
+        )}
       </motion.div>
       {/* Contact Form */}
       <motion.form
@@ -163,11 +159,7 @@ const Contact = () => {
           className="w-max flex items-center justify-center gap-2 text-white bg-black border border-black rounded-full py-3 px-10 mx-auto hover:bg-gray-800 duration-300 dark:bg-transparent dark:border-white dark:hover:bg-darkHover"
         >
           Send Message
-          <Image
-            src={assets.right_arrow_white}
-            alt="Right arrow"
-            className="w-4"
-          />
+          <Send aria-hidden="true" className="h-4 w-4" />
         </motion.button>
       </motion.form>
     </motion.div>

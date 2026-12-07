@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Public Portfolio
 
-## Getting Started
+Next.js App Router website for the public portfolio. The site retrieves Profile,
+Resume, Projects, Skills, Experience, and active Social Links from the Portfolio
+Backend at request time. The Backend remains the content source of truth; the
+existing service descriptions, education fact, decorative images, theme, and
+motion treatment remain frontend-owned.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Install dependencies with `npm install`. Set `PORTFOLIO_API_URL` in the local
+environment to a complete API base URL ending in `/api/v1`, such as the local
+backend origin. The default is `http://localhost:8000/api/v1`. Start Next.js
+with `npm run dev`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For production, set `PORTFOLIO_API_URL` to the deployed Backend API base URL.
+This variable is read by the server and should not contain credentials. The
+public site calls only unauthenticated GET endpoints and never calls Admin
+routes. API errors and missing collections degrade to empty content or a
+generic profile fallback instead of rendering the old hardcoded portfolio
+records as though they were current.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Content endpoints
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `GET /api/v1/profile`
+- `GET /api/v1/resume`
+- `GET /api/v1/projects` (soft-deleted projects are excluded)
+- `GET /api/v1/skills`
+- `GET /api/v1/experience`
+- `GET /api/v1/social-links` (inactive links are excluded)
 
-## Learn More
+Experience appears only when public records exist. Project, skill, profile,
+resume, and social content comes from the API. Resume and image URLs are
+Cloudinary URLs returned by the backend.
 
-To learn more about Next.js, take a look at the following resources:
+## Quality checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run lint` and `npm run build`. The production build uses the existing
+Outfit and Ovo `next/font/google` fonts and needs access to Google Fonts unless
+the font assets are available in the build cache.

@@ -1,9 +1,37 @@
-import { assets, infoList, toolsData } from '@/assets/assets';
-import Image from 'next/image';
 import React from 'react';
 import { motion } from 'motion/react';
+import { BriefcaseBusiness, CodeXml, GraduationCap } from 'lucide-react';
+import { imageUrl } from '../lib/content-utils';
+import ContentImage from './ContentImage';
 
-const About = ({ isDarkMode }) => {
+const About = ({ profile, skills = [], experience = [] }) => {
+  const profileImage = imageUrl(profile?.image);
+  const facts = [
+    {
+      icon: GraduationCap,
+      title: 'Education',
+      description: 'Computer Science – Zagazig University'
+    },
+    {
+      icon: BriefcaseBusiness,
+      title: 'Experiences',
+      description:
+        experience
+          .map(experience => experience.company)
+          .filter(Boolean)
+          .join(' · ') || 'No public experience listed'
+    },
+    {
+      icon: CodeXml,
+      title: 'Skills',
+      description:
+        skills
+          .map(skill => skill.name)
+          .filter(Boolean)
+          .join(', ') || 'No public skills listed'
+    }
+  ];
+
   return (
     <motion.div
       id="about"
@@ -40,10 +68,17 @@ const About = ({ isDarkMode }) => {
           transition={{ duration: 0.6 }}
           className="w-64 sm:w-80 rounded-3xl max-w-none lg:-mt-20"
         >
-          <Image
-            src={assets.user_image}
-            alt="user"
+          <ContentImage
+            src={profileImage}
+            alt={profile?.name ? `${profile.name} profile` : 'Profile'}
+            width={320}
+            height={400}
             className="w-full rounded-3xl"
+            fallback={
+              <div className="flex aspect-[4/5] w-full items-center justify-center rounded-3xl bg-gray-200 text-6xl font-semibold text-gray-500 dark:bg-darkHover dark:text-white">
+                {profile?.name?.slice(0, 1)?.toUpperCase() || '?'}
+              </div>
+            }
           />
         </motion.div>
         <motion.div
@@ -53,10 +88,8 @@ const About = ({ isDarkMode }) => {
           className="flex-1"
         >
           <p className="mb-10 max-w-2xl font-Ovo">
-            I am a Front-End Developer specialized in React.js and Next.js, with
-            hands-on experience building responsive and scalable web
-            applications. Passionate about modern UI design, performance
-            optimization, and creating interactive user experiences.
+            {profile?.bio ||
+              'Portfolio information is temporarily unavailable.'}
           </p>
           <motion.ul
             initial={{ opacity: 0 }}
@@ -64,17 +97,13 @@ const About = ({ isDarkMode }) => {
             transition={{ duration: 0.8, delay: 1 }}
             className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl"
           >
-            {infoList.map(({ icon, iconDark, title, description }) => (
+            {facts.map(({ icon: Icon, title, description }) => (
               <motion.li
                 whileHover={{ scale: 1.05 }}
                 className="border-[0.5px] border-gray-400 rounded-xl p-6 cursor-pointer hover:bg-lightHover hover:-translate-y-1 duration-500 hover:shadow-black dark:border-white dark:hover:shadow-white dark:hover:bg-darkHover/50"
                 key={title}
               >
-                <Image
-                  src={isDarkMode ? iconDark : icon}
-                  alt={title}
-                  className="w-7 mt-3"
-                />
+                <Icon aria-hidden="true" className="mt-3 h-7 w-7" />
                 <h3 className="my-4 font-semibold text-gray-700 dark:text-white ">
                   {title}
                 </h3>
@@ -90,26 +119,31 @@ const About = ({ isDarkMode }) => {
             transition={{ delay: 1.3, duration: 0.5 }}
             className="my-6 text-gray-700 font-Ovo dark:text-white/80"
           >
-            Tools I Use
+            Skills
           </motion.h4>
           <motion.ul
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ delay: 1.5, duration: 0.6 }}
-            className="flex items-center gap-3 sm:gap-5"
+            className="flex flex-wrap items-center gap-3 sm:gap-5"
           >
-            {toolsData.map((tool, index) => (
+            {skills.map((skill, index) => (
               <motion.li
                 whileHover={{ scale: 1.1 }}
                 className="flex justify-center items-center w-12 aspect-square border border-gray-700 rounded-lg cursor-pointer hover:-translate-y-1 duration-500 "
-                key={index}
+                key={skill._id || skill.name || index}
               >
-                <Image
-                  src={tool}
-                  alt="Tool"
-                  className={`w-8 sm:w-7 ${
-                    tool === assets.vercelIcon ? 'dark:invert' : ''
-                  }`}
+                <ContentImage
+                  src={imageUrl(skill.image)}
+                  alt={skill.name}
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 object-contain sm:h-7 sm:w-7"
+                  fallback={
+                    <span className="text-sm font-semibold">
+                      {skill.name?.slice(0, 1)?.toUpperCase() || '?'}
+                    </span>
+                  }
                 />
               </motion.li>
             ))}

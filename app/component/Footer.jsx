@@ -1,11 +1,17 @@
 import React from 'react';
 import Image from 'next/image';
 import { assets } from '@/assets/assets';
-import { FaGithub, FaLinkedin, FaFacebook, FaWhatsapp } from 'react-icons/fa';
+import SocialIcon from './SocialIcon';
 
-const Footer = ({ isDarkMode, setIsDarkMode }) => {
+const footerLinks = [
+  { platform: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/wagih-ahmed12/' },
+  { platform: 'github', label: 'GitHub', url: 'https://github.com/wagih-2001' },
+  { platform: 'whatsapp', label: 'WhatsApp', url: 'https://wa.me/201008359142' }
+];
+
+const Footer = ({ isDarkMode, profile }) => {
   return (
-    <footer className="py-3 px-[12%] flex flex-col md:flex-row justify-between items-center border-t text-black transition-colors duration-300">
+    <footer className="flex flex-col items-center justify-between gap-4 border-t px-[12%] py-4 text-black transition-colors duration-300 md:flex-row md:gap-6">
       <div className="flex flex-col items-center md:items-start text-center md:text-left gap-1">
         <Image
           src={isDarkMode ? assets.logo_dark : assets.logo}
@@ -13,51 +19,24 @@ const Footer = ({ isDarkMode, setIsDarkMode }) => {
           className="w-24 md:w-28 mb-1 md:mb-0"
         />
         <p className="text-xs text-gray-500 mt-1 dark:text-white">
-          © {new Date().getFullYear()} Wagih Ahmed. All rights reserved.
+          © {new Date().getFullYear()} {profile?.name || 'Portfolio owner'}. All rights reserved.
         </p>
       </div>
 
-      <ul className="flex gap-4 mt-3 md:mt-0 text-xl">
-        <li>
-          <a
-            href="https://wa.me/201008359142"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-green-500 transition dark:text-white dark:hover:text-green-500"
-          >
-            <FaWhatsapp />
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://www.facebook.com/2wagihAhmed"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-blue-500 transition dark:text-white dark:hover:text-blue-500"
-          >
-            <FaFacebook />
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://www.linkedin.com/in/wagih-ahmed12/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-blue-600 transition dark:text-white dark:hover:text-blue-600"
-          >
-            <FaLinkedin />
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://github.com/wagih-2001"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-black transition dark:text-white dark:hover:text-gray-600"
-          >
-            <FaGithub />
-          </a>
-        </li>
+      <ul className="mt-1 flex items-center gap-5 text-xl md:mt-0" aria-label="Social media links">
+        {footerLinks.map(link => (
+          <li key={link._id || link.platform}>
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${link.label} profile (opens in a new tab)`}
+              className="transition duration-200 hover:-translate-y-0.5 hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
+            >
+              <SocialIcon iconKey={link.platform} />
+            </a>
+          </li>
+        ))}
       </ul>
     </footer>
   );

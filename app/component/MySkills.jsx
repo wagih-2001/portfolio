@@ -1,85 +1,220 @@
 'use client';
 
-import React from 'react';
-import Image from 'next/image';
-import { motion } from 'motion/react';
-import { assets } from '@/assets/assets';
+import React, { useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { imageUrl } from '../lib/content-utils';
+import { filterSkillsByCategory } from '../lib/skill-filters.mjs';
+import ContentImage from './ContentImage';
 
-const skillsData = [
-  { name: 'HTML5', icon: assets.htmlIcon },
-  { name: 'CSS3', icon: assets.cssIcon },
-  { name: 'JavaScript', icon: assets.jsIcon },
-  { name: 'React.js', icon: assets.reactIcon },
-  { name: 'Next.js', icon: assets.nextIcon },
-  { name: 'Tailwind CSS', icon: assets.tailwindIcon },
-  { name: 'TypeScript', icon: assets.typescriptIcon },
-  { name: 'Redux', icon: assets.reduxIcon },
-  { name: 'Framer Motion', icon: assets.FramerMotion },
-  { name: 'Strapi', icon: assets.strapiIcon },
-  { name: 'Stripe', icon: assets.stripeIcon },
-  { name: 'Clerk Auth', icon: assets.clerk }
+const filters = [
+  { label: 'All', value: 'All' },
+  { label: 'Frontend', value: 'Frontend' },
+  { label: 'Backend', value: 'Backend' },
+  { label: 'Database', value: 'Database' },
+  { label: 'Tools', value: 'Tools' }
 ];
 
-const MySkills = ({ isDarkMode }) => {
+const MySkills = ({ isDarkMode, skills = [] }) => {
+  const [activeFilter, setActiveFilter] = useState('All');
+
+  const visibleSkills = useMemo(() => {
+    return filterSkillsByCategory(skills, activeFilter);
+  }, [activeFilter, skills]);
+
   return (
-    <motion.div
+    <motion.section
       id="skills"
-      className="w-full px-[12%] py-10 scroll-mt-20"
+      className="w-full px-[6%] md:px-[10%] py-16 scroll-mt-20"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
-      transition={{ duration: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.7 }}
     >
-      <motion.h4
-        initial={{ opacity: 0, y: -20 }}
+      {/* Section Heading */}
+      <div className="text-center mb-10">
+        <motion.h4
+          initial={{ opacity: 0, y: -15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="text-sm md:text-base mb-2 font-Ovo text-gray-500 dark:text-gray-400"
+        >
+          My Expertise
+        </motion.h4>
+
+        <motion.h2
+          initial={{ opacity: 0, y: -15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="text-3xl md:text-5xl font-Ovo"
+        >
+          My Skills
+        </motion.h2>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="text-sm md:text-base mt-4 font-Ovo text-gray-500 dark:text-gray-400"
+        >
+          Technologies and tools I use to build modern applications
+        </motion.p>
+      </div>
+
+      {/* Category Filters */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="text-center mb-2 text-lg font-Ovo"
+        className="flex flex-wrap justify-center gap-2 md:gap-3 mb-10"
+        role="group"
+        aria-label="Filter skills by category"
       >
-        My Expertise
-      </motion.h4>
-
-      <motion.h2
-        initial={{ opacity: 0, y: -20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.5 }}
-        className="text-center text-5xl font-Ovo"
-      >
-        My Skills
-      </motion.h2>
-
-      <motion.p
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ delay: 0.7, duration: 0.5 }}
-        className="text-center max-w-2xl mx-auto mt-5 mb-12 font-Ovo"
-      >
-        Technologies and Tools I use 👇
-      </motion.p>
-
-      <motion.ul
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.8 }}
-        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 mt-14"
-      >
-        {skillsData.map(({ name, icon }) => (
-          <motion.li
-            whileHover={{ scale: 1.05 }}
-            key={name}
-            className="border-[0.5px] border-gray-400 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer hover:bg-lightHover hover:-translate-y-1 duration-500 hover:shadow-black dark:text-white dark:border-white dark:hover:shadow-white dark:hover:bg-darkHover/50"
+        {filters.map(filter => (
+          <button
+            key={filter.value}
+            type="button"
+            aria-pressed={activeFilter === filter.value}
+            onClick={() => setActiveFilter(filter.value)}
+            className={`
+              px-5 py-2 rounded-full text-xs md:text-sm
+              border transition-all duration-300
+              focus-visible:outline focus-visible:outline-2
+              focus-visible:outline-offset-2 focus-visible:outline-blue-500
+              ${
+                activeFilter === filter.value
+                  ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
+                  : 'border-gray-300 text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/10'
+              }
+            `}
           >
-            <Image
-              src={icon}
-              alt={name}
-              className={`w-10 h-10 ${isDarkMode ? 'dark:invert' : ''}`}
-            />
-            <h3 className="mt-4 font-semibold text-gray-700 dark:text-white hidden sm:block">
-              {name}
-            </h3>
-          </motion.li>
+            {filter.label}
+          </button>
         ))}
+      </motion.div>
+
+      {/* Skills Grid */}
+      <motion.ul
+        layout
+        className="
+          grid
+          grid-cols-2
+          sm:grid-cols-3
+          md:grid-cols-4
+          lg:grid-cols-5
+          xl:grid-cols-6
+          gap-3 md:gap-4
+          max-w-6xl
+          mx-auto
+        "
+        aria-live="polite"
+      >
+        <AnimatePresence mode="popLayout">
+          {visibleSkills.map((skill, index) => (
+            <motion.li
+              layout
+              key={skill._id || skill.name || index}
+              initial={{ opacity: 0, scale: 0.9, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{
+                duration: 0.3,
+                delay: Math.min(index * 0.04, 0.25)
+              }}
+              whileHover={{
+                y: -5,
+                scale: 1.03,
+                transition: { duration: 0.2 }
+              }}
+              className={`
+                group
+                min-h-[125px] md:min-h-[145px]
+                rounded-xl
+                flex flex-col
+                items-center
+                justify-center
+                gap-3
+                p-4
+                border
+                transition-colors duration-300
+                ${
+                  isDarkMode
+                    ? 'bg-[#171717] border-white/[0.06] hover:bg-[#222222] hover:border-white/20'
+                    : 'bg-[#f7f7f7] border-gray-200 hover:bg-white hover:border-gray-300'
+                }
+              `}
+            >
+              {/* Skill Image */}
+              <div
+                className={`
+                  w-11 h-11 md:w-12 md:h-12
+                  flex items-center justify-center
+                  rounded-xl
+                  p-1.5
+                  transition-all duration-300
+                  group-hover:scale-110
+                  ${isDarkMode ? 'bg-white shadow-sm' : 'bg-transparent'}
+                `}
+              >
+                <ContentImage
+                  src={imageUrl(skill.image)}
+                  alt={skill.name}
+                  width={48}
+                  height={48}
+                  className="w-full h-full object-contain"
+                  fallback={
+                    <span
+                      className="
+                        w-full h-full
+                        flex items-center justify-center
+                        rounded-lg
+                        bg-gray-200 dark:bg-gray-800
+                        text-sm font-bold
+                        text-gray-700 dark:text-white
+                      "
+                    >
+                      {skill.name?.slice(0, 2)?.toUpperCase() || '?'}
+                    </span>
+                  }
+                />
+              </div>
+
+              {/* Skill Name */}
+              <h3
+                className="
+                  text-xs md:text-sm
+                  font-semibold
+                  text-center
+                  text-gray-700 dark:text-gray-200
+                  group-hover:text-black
+                  dark:group-hover:text-white
+                  transition-colors
+                  leading-snug
+                  break-words
+                "
+              >
+                {skill.name}
+              </h3>
+            </motion.li>
+          ))}
+        </AnimatePresence>
       </motion.ul>
-    </motion.div>
+
+      {/* Empty State */}
+      {visibleSkills.length === 0 && (
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="mt-10 text-center text-sm text-gray-500 dark:text-gray-400"
+          role="status"
+        >
+          No skills in this category yet.
+        </motion.p>
+      )}
+    </motion.section>
   );
 };
 
